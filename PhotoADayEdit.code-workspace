@@ -1,0 +1,28 @@
+{
+  "folders": [
+    {
+      "name": "00 Server",
+      "path": "00_server"
+    },
+    {
+      "name": "02 Rename",
+      "path": "02_Rename"
+    },
+    {
+      "name": "03 Combine",
+      "path": "03_Combine"
+    },
+    {
+      "name": "04 Track",
+      "path": "04_Track"
+    },
+    {
+      "name": "06 Adjust",
+      "path": "06_Adjust"
+    },
+    {
+      "name": "08 ThumbnailMaker",
+      "path": "08_ThumbnailMaker"
+    }
+  ]
+}
