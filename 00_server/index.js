@@ -25,6 +25,7 @@ app.use(express.json());
 app.use('/vid', express.static('../03_Combine'));
 app.use('/track', express.static('../04_Track'));
 app.use('/thumb', express.static('../08_ThumbnailMaker'));
+app.use('/editB', express.static('../05_EditB'));
 
 app.get('/api/data', (req, res) => {
     res.send(JSON.stringify(data));

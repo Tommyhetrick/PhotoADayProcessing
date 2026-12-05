@@ -17,5 +17,7 @@ _OTHER/**
 05_Edit/**
 !05_Edit/README.md
 
+05_EditB/lib
+
 07_FinalEdit/**
 !07_FinalEdit/README.md
