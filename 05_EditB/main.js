@@ -16,14 +16,14 @@ export let state = {
 };
 
 state.video = await loadVideo('/vid/output.mp4');
-seekToFrame(0);
 console.log('Video ready');
 
 document.body.addEventListener('keyup', async (ev) => {
-    console.log(ev.key);
+
     if (ev.key == ' ') {
        seekToFrame(state.currentFrame+1);
-       console.log(state.currentFrame);
+    } else if (ev.key.toLowerCase() == 'v') {
+       seekToFrame(state.currentFrame-1);
     }
 })
 
@@ -44,6 +44,8 @@ await fetch('http://127.0.0.1:8120/api/sectionData')
     .catch(() => {
             console.log('Could not connect to server');
     });
+
+seekToFrame(0);
     
 let sketch = (p) => {
     p.setup = () => {
