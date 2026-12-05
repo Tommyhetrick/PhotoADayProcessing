@@ -24,15 +24,35 @@ export function loadVideo(url) {
     });
 }
 
-export function seekToFrame(frame) {
+export function seekVideoToFrame(frame) {
     const el = state.video.elt;
-    if (!Number.isFinite(el.duration)) return;
+    if (!Number.isFinite(el.duration)) return Promise.resolve();
 
     const last = Math.floor(el.duration * VIDEO_FPS) - 1;
     state.currentFrame = Math.min(Math.max(0, Math.round(frame)), last);
+    const t = (state.currentFrame + 0.5) / VIDEO_FPS;
 
     el.pause();
-    el.currentTime = (state.currentFrame + 0.5) / VIDEO_FPS;
 
+    return new Promise((resolve) => {
+        if (!el.seeking && el.readyState >= 2 && Math.abs(el.currentTime - t) < 1e-3) {
+            return resolve();
+        }
+
+        let finished = false;
+        const finish = () => { if (!finished) { finished = true; resolve(); } };
+
+        el.addEventListener('seeked', () => {
+            if ('requestVideoFrameCallback' in el) el.requestVideoFrameCallback(finish);
+            setTimeout(finish, 250);
+        }, { once: true });
+
+        el.currentTime = t;
+    });
+}
+
+export function seekToFrame(frame) {
+    const p = seekVideoToFrame(frame);
     resetAreaBox();
+    return p;
 }

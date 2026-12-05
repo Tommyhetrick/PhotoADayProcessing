@@ -11,6 +11,10 @@ let sketch = (p) => {
     p.draw = () => {
         p.background(0);
 
+        if (state.exporting) {
+            return;
+        }
+        
         if (state.video) {
             p.noStroke();
             p.drawingContext.drawImage(state.video.elt, 0, 0, p.width, p.height);

@@ -1,5 +1,7 @@
 import { state, VIEWPORT_SIZE } from './main.js';
 
+export let detailInstance;
+
 let sketch = (p) => {
 
     p.setup = () => {
@@ -7,6 +9,11 @@ let sketch = (p) => {
     }
 
     p.draw = () => {
+        if (state.exporting) {
+            p.noLoop();
+            return;
+        }
+
         p.background(0);
 
 
@@ -30,6 +37,15 @@ let sketch = (p) => {
 
         state.data[state.currentFrame][oInd] = localPosToGlobal(p.mouseX, p.mouseY);
     }
+
+    p.showRenderStatus = (index) => {
+        p.background(0);
+        p.textAlign(p.CENTER, p.CENTER);
+        p.fill(255);
+        p.textSize(p.height/15);
+        p.text('Currently Rendering...', p.width/2, p.height/3);
+        p.text(`${index}/${state.serverState.maxInd}`, p.width/2, 2*p.height/3);
+    }
 }
 
 const globalPosToLocal = (x, y) => {
@@ -47,5 +63,5 @@ const localPosToGlobal = (x, y) => {
 }
 
 export let setupDetailSketch = ()  => {
-    new p5(sketch, document.getElementById('detailSketch'));
+    detailInstance = new p5(sketch, document.getElementById('detailSketch'));
 }
