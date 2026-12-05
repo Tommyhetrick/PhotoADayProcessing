@@ -1,22 +1,18 @@
-import { state } from './main.js';
+import { state, VIEWPORT_SIZE } from './main.js';
 
 let sketch = (p) => {
 
     p.setup = () => {
-        p.createCanvas(state.viewportSize,state.viewportSize);
+        p.createCanvas(VIEWPORT_SIZE, VIEWPORT_SIZE);
     }
 
     p.draw = () => {
         p.background(0);
 
         if (state.video) {
-            p.image(state.video, -state.areaCorner[0], -state.areaCorner[1], 1920, 1080);
+            p.image(state.video, -state.areaCorner.x, -state.areaCorner.y, 1920, 1080);
         }
     };
-
-    p.mouseWheel = (ev) => {
-        console.log(ev);
-    }
 }
 
 export let setupDetailSketch = ()  => {

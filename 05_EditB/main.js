@@ -2,12 +2,13 @@ import { setupAreaSketch } from './areaSketch.js'
 import { setupDetailSketch } from './detailSketch.js'
 import { loadVideo } from './loadVideo.js'
 
+export const VIEWPORT_SIZE = 400;
+
 let video;
 
 export let state = {
     video: null,
-    viewportSize: 400,
-    areaCorner: [0,0]
+    areaCorner: {x: 0, y: 0}
 };
 
 state.video = await loadVideo('/vid/output.mp4'); // top-level await works in modules

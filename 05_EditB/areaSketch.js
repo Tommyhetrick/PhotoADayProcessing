@@ -1,4 +1,4 @@
-import { state } from './main.js';
+import { state, VIEWPORT_SIZE } from './main.js';
 
 let scaleFactor = 8;
 
@@ -12,10 +12,25 @@ let sketch = (p) => {
         p.background(0);
 
         if (state.video) {
+            p.noStroke();
             p.image(state.video, 0, 0, p.width, p.height);
+            
+            p.stroke(255,0,0);
+            p.noFill();
 
-            state.areaCorner = [Math.floor(p.mouseX * scaleFactor), Math.floor(p.mouseY * scaleFactor)];
-            console.log(p.mouseX, p.mouseY);
+            if (p.mouseIsPressed) {
+                if (p.mouseX >= 0 && p.mouseY >= 0 && p.mouseX <= p.width && p.mouseY <= p.height) {
+                    state.areaCorner = {
+                        x: Math.floor(p.mouseX * scaleFactor), 
+                        y: Math.floor(p.mouseY * scaleFactor)
+                    };
+                }
+            }
+
+            p.rect(state.areaCorner.x / scaleFactor, 
+                state.areaCorner.y / scaleFactor, 
+                VIEWPORT_SIZE / scaleFactor, 
+                VIEWPORT_SIZE / scaleFactor);
         }
     }
 }
