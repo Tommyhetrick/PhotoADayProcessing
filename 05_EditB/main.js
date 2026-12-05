@@ -1,19 +1,50 @@
 import { setupAreaSketch } from './areaSketch.js'
 import { setupDetailSketch } from './detailSketch.js'
-import { loadVideo } from './loadVideo.js'
+import { loadVideo, seekToFrame } from './video.js'
 
+export const VIDEO_FPS = 30;
 export const VIEWPORT_SIZE = 400;
 
 let video;
 
 export let state = {
     video: null,
-    areaCorner: {x: 0, y: 0}
+    currentFrame: 0,
+    areaCorner: {x: 0, y: 0},
+    serverState: null,
+    data: null
 };
 
-state.video = await loadVideo('/vid/output.mp4'); // top-level await works in modules
+state.video = await loadVideo('/vid/output.mp4');
+seekToFrame(0);
 console.log('Video ready');
 
+document.body.addEventListener('keyup', async (ev) => {
+    console.log(ev.key);
+    if (ev.key == ' ') {
+       seekToFrame(state.currentFrame+1);
+       console.log(state.currentFrame);
+    }
+})
+
+await fetch('http://127.0.0.1:8120/api/data')
+    .then(async (d) => {
+        state.serverState = await d.json();
+        console.log(state.serverState);
+    })
+    .catch(() => {
+            console.log('Could not connect to server');
+    });
+
+await fetch('http://127.0.0.1:8120/api/sectionData')
+    .then(async (d) => {
+        state.data = await d.json();
+        console.log(state.data);
+    })
+    .catch(() => {
+            console.log('Could not connect to server');
+    });
+    
 let sketch = (p) => {
     p.setup = () => {
         console.log('Setting up');
@@ -53,10 +84,6 @@ let sketch = (p) => {
         // p.textAlign(p.CENTER, p.CENTER);
         // p.textSize(p.height/8);
         // p.text(p.frameCount, p.width/2,p.height/2);
-    }
-
-    p.mouseClicked = () => {
-        video.play();
     }
 }
 

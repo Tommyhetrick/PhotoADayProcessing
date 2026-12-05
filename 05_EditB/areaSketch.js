@@ -13,7 +13,7 @@ let sketch = (p) => {
 
         if (state.video) {
             p.noStroke();
-            p.image(state.video, 0, 0, p.width, p.height);
+            p.drawingContext.drawImage(state.video.elt, 0, 0, p.width, p.height);
             
             p.stroke(255,0,0);
             p.noFill();
