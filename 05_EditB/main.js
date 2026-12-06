@@ -52,6 +52,8 @@ commitBtn.addEventListener('click', () => {
     commitData();
 });
 
+export const frameDisp = document.getElementById('frameDisp');
+
 await fetch('http://127.0.0.1:8120/api/data')
     .then(async (d) => {
         state.serverState = await d.json();

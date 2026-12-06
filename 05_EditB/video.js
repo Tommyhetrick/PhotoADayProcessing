@@ -29,7 +29,8 @@ export function seekVideoToFrame(frame) {
     if (!Number.isFinite(el.duration)) return Promise.resolve();
 
     const last = Math.floor(el.duration * VIDEO_FPS) - 1;
-    state.currentFrame = Math.min(Math.max(0, Math.round(frame)), last);
+    const clampedFrame = Math.min(Math.max(0, Math.round(frame)), last);
+    state.currentFrame = clampedFrame;
     const t = (state.currentFrame + 0.5) / VIDEO_FPS;
 
     el.pause();
@@ -47,6 +48,7 @@ export function seekVideoToFrame(frame) {
             setTimeout(finish, 250);
         }, { once: true });
 
+        frameDisp.innerText = `Frame ${clampedFrame}/${state.serverState.maxInd}`;
         el.currentTime = t;
     });
 }

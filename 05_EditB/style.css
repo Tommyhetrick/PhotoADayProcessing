@@ -1,3 +1,23 @@
+body {
+    overflow: hidden;
+}
+
 #main {
     display: flex;
+    padding: 3px;
+}
+
+#areaSketch {
+    padding-right: 3vw;
+}
+
+button {
+    width: 5vw;
+    height: 3vh;
+    border: 1px solid black;
+    background-color: #6fcfec;
+}
+
+#frameDisp {
+    font-size: 4vh;
 }

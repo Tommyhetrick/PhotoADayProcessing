@@ -14,7 +14,7 @@ const sectionSize = 200;
 
 const trackerDataFileName = 'TrackerData.json';
 
-const adjustRenderRoot = path.resolve('../05_Edit/render');
+const adjustRenderRoot = path.resolve('../05_Edit/out');
 
 export let data = {
     sectionSize,

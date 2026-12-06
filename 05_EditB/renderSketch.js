@@ -1,5 +1,5 @@
 import { detailInstance } from './detailSketch.js';
-import { state, TARGET_EYE_DIST, TARGET_POS } from './main.js';
+import { frameDisp, state, TARGET_EYE_DIST, TARGET_POS } from './main.js';
 import { commitData, getCenterEye } from './utils.js';
 import { seekVideoToFrame } from './video.js';
 
@@ -71,6 +71,7 @@ export async function exportFrames() {
     const folder = zip.folder('images');
 
     state.job = 1;
+    frameDisp.hidden = true;
 
     try {
         for (let i = 0; i <= state.serverState.maxInd; i++) {

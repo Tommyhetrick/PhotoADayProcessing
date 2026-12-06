@@ -1,5 +1,5 @@
 import { state, VIEWPORT_SIZE } from './main.js';
-import { tryRecordDataChanged } from './utils.js';
+import { getCenterEye, tryRecordDataChanged } from './utils.js';
 
 export let detailInstance;
 
@@ -19,10 +19,27 @@ let sketch = (p) => {
 
 
         if (state.video && state.data) {
-            p.drawingContext.drawImage(state.video.elt, -state.areaCorner.x, -state.areaCorner.y, 1920, 1080);
-            p.fill(255,0,0);
-            p.ellipse(...globalPosToLocal(...state.data[state.currentFrame].lEye), 10, 10);
-            p.ellipse(...globalPosToLocal(...state.data[state.currentFrame].rEye), 10, 10);
+
+            if (!state.data[state.currentFrame].blank) {
+                p.drawingContext.drawImage(state.video.elt, -state.areaCorner.x, -state.areaCorner.y, 1920, 1080);
+                p.fill(255,0,0);
+                p.ellipse(...globalPosToLocal(...state.data[state.currentFrame].lEye), 10, 10);
+                p.ellipse(...globalPosToLocal(...state.data[state.currentFrame].rEye), 10, 10);
+            
+                let cEye = getCenterEye();
+                let cEyeLocal = globalPosToLocal(cEye.x, cEye.y);
+    
+                if (state.data[state.currentFrame].adjusted) {
+                    p.fill(0,255,0);
+                }
+    
+                p.ellipse(...cEyeLocal, 10, 10);
+            } else {
+                p.textAlign(p.CENTER, p.CENTER);
+                p.fill(255);
+                p.textSize(p.height/15);
+                p.text('Missing!', p.width/2, p.height/3);
+            }
         }
     };
 
