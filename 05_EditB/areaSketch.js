@@ -11,7 +11,7 @@ let sketch = (p) => {
     p.draw = () => {
         p.background(0);
 
-        if (state.exporting) {
+        if (state.job > 0) {
             return;
         }
         

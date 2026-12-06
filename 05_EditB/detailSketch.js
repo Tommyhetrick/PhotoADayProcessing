@@ -1,4 +1,5 @@
 import { state, VIEWPORT_SIZE } from './main.js';
+import { tryRecordDataChanged } from './utils.js';
 
 export let detailInstance;
 
@@ -9,7 +10,7 @@ let sketch = (p) => {
     }
 
     p.draw = () => {
-        if (state.exporting) {
+        if (state.job > 0) {
             p.noLoop();
             return;
         }
@@ -27,6 +28,7 @@ let sketch = (p) => {
 
     p.keyPressed = (ev) => {
         let oInd = "";
+
         if (ev.keyCode == 65) {
             oInd = 'rEye'
         } else if (ev.keyCode == 68) {
@@ -35,6 +37,9 @@ let sketch = (p) => {
             return;
         }
 
+        tryRecordDataChanged();
+
+        state.data[state.currentFrame].adjusted = true;
         state.data[state.currentFrame][oInd] = localPosToGlobal(p.mouseX, p.mouseY);
     }
 
@@ -45,6 +50,18 @@ let sketch = (p) => {
         p.textSize(p.height/15);
         p.text('Currently Rendering...', p.width/2, p.height/3);
         p.text(`${index}/${state.serverState.maxInd}`, p.width/2, 2*p.height/3);
+    }
+
+    p.showDoneRender = () => {
+        p.background(0);
+        p.textAlign(p.CENTER, p.CENTER);
+        p.fill(255);
+        p.textSize(p.height/15);
+        p.text('Done Rendering!', p.width/2, p.height/3);
+        if (state.dataChanged) {
+            p.textSize(p.height/25);
+            p.text(`Request to commit automatically sent!`, p.width/2, 2*p.height/3);
+        }
     }
 }
 

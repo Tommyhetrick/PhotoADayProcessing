@@ -1,6 +1,7 @@
 import { setupAreaSketch } from './areaSketch.js'
 import { setupDetailSketch } from './detailSketch.js'
 import { exportFrames, setupRenderSketch } from './renderSketch.js'
+import { commitData } from './utils.js';
 import { loadVideo, seekToFrame } from './video.js'
 
 export const VIDEO_FPS = 30;
@@ -15,7 +16,9 @@ export let state = {
     areaCorner: {x: 0, y: 0},
     serverState: null,
     data: null,
-    exporting: false
+    exporting: false,
+    dataChanged: false,
+    job: 0
 };
 
 state.video = await loadVideo('/vid/output.mp4');
@@ -41,6 +44,12 @@ const renderBtn = document.getElementById('renderBtn');
 renderBtn.addEventListener('click', () => {
     renderBtn.hidden = true;
     exportFrames();
+});
+
+export const commitBtn = document.getElementById('commitBtn');
+
+commitBtn.addEventListener('click', () => {
+    commitData();
 });
 
 await fetch('http://127.0.0.1:8120/api/data')

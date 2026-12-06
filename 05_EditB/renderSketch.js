@@ -1,7 +1,7 @@
 import { detailInstance } from './detailSketch.js';
 import { state, TARGET_EYE_DIST, TARGET_POS } from './main.js';
-import { getCenterEye } from './utils.js';
-import { seekVideoToFrame, seekToFrame } from './video.js';
+import { commitData, getCenterEye } from './utils.js';
+import { seekVideoToFrame } from './video.js';
 
 let renderInstance;
 
@@ -70,9 +70,7 @@ export async function exportFrames() {
     const zip = new JSZip();
     const folder = zip.folder('images');
 
-    const startFrame = state.currentFrame;
-
-    state.exporting = true;
+    state.job = 1;
 
     try {
         for (let i = 0; i <= state.serverState.maxInd; i++) {
@@ -108,7 +106,10 @@ export async function exportFrames() {
 
         console.log('Rendered video at', result.output);
     } finally {
-        state.exporting = false;
-        await seekToFrame(startFrame);
+        state.job = 2;
+        detailInstance.showDoneRender();
+        if (state.dataChanged) {
+            commitData();
+        }
     }
 }
