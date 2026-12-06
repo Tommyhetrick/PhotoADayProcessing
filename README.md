@@ -29,9 +29,13 @@ The server will attempt to detect from your files the section number and last ph
 
 When extracting the photos, missing days (days with empty day folders) instead copy MISSING.HEIC, which is a black photo.
 
+What each folder is for is described below, generally they are steps in the process towards a final video.
+
 This is not meant to be download and go, many things are left missing. Get in contact if you need more information!
 
+
 ### Dependancies
+
 imagemagick - for converting HEIC files from an IPhone to JPG
 
 Node.js - duh
@@ -51,3 +55,43 @@ My Google AppScript (again, not included) downloads the photos in a section into
 
 The 02_Rename script will extract photos from a properly structured folder and with a running server to the 03_Combine folder
 
+# Folder / Workflow Description
+
+- 00_server
+
+    This folder contains the server, which is responsible for handling the data
+    of your photo a day project. The server has an express server which has endpoints for
+    setting and getting data. Data will be stored long term in the data folder as JSON files,
+    in sections as described above. 
+
+- 01_Extract
+
+    This is where your zip folder of images is stored, as described above in the ZIP format section
+
+- 02_Rename
+
+    Renames the photos and prepares them for the next step by ordering them into a single folder of HEIC files.
+
+- 03_Combine
+
+    A two step process. Part A uses imagemagick to convert the HEIC files to JPGs.
+    Part B then uses FFmpeg to combine those photos into a single mp4 video file. 
+    Run start.bat on windows to run both steps.
+
+- 04_Track
+
+    A web app that uses a machine learning model to detect faces and therefore the eyes of the subject, and sends that updated data back to the server.
+
+- 05_Edit
+
+    A web app that lets you view the video from step 3 with dots shown for the tracking data
+    You can then adjust the eye positions before rendering out the rotated, scaled, and positioned video on the server, and commiting the data.
+
+- 06_FinalEdit
+
+    This is currently an After Effects Project (not included), though may become a web app eventually.
+
+- 07_ThumbnailMaker
+
+    A web app to create a collage image of different photos for use in a YouTube thumbnail.
+    Note: has not been updated recently for the newer workflow.

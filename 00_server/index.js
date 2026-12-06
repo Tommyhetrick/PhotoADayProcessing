@@ -186,6 +186,8 @@ if (filteredFiles.length == 1) {
             console.log();
             console.log('Tracker at at http://127.0.0.1:8120/track');
             console.log();
+            console.log('Adjustment Editor at at http://127.0.0.1:8120/edit');
+            console.log();
             console.log('Thumbnail maker at at http://127.0.0.1:8120/thumb');
         });
     } else {
