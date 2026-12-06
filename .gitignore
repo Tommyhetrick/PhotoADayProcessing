@@ -14,10 +14,7 @@ _OTHER/**
 03_Combine/_Photos
 03_Combine/_JPG_Temp
 
-05_Edit/**
-!05_Edit/README.md
+05_Edit/lib
 
-05_EditB/lib
-
-07_FinalEdit/**
-!07_FinalEdit/README.md
+06_FinalEdit/**
+!06_FinalEdit/README.md

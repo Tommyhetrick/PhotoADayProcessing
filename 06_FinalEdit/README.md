@@ -1,4 +1,4 @@
-# 07_FinalEdit - INTENTIONALLY LEFT EMPTY
+# 06_FinalEdit - INTENTIONALLY LEFT EMPTY
 
 This is the folder where I have my after effects project to add all of the information
 about my photo a day project to the screen with the strung together section videos.

@@ -33,7 +33,7 @@ app.use(express.json());
 app.use('/vid', express.static('../03_Combine'));
 app.use('/track', express.static('../04_Track'));
 app.use('/thumb', express.static('../08_ThumbnailMaker'));
-app.use('/editB', express.static('../05_EditB'));
+app.use('/editB', express.static('../05_Edit'));
 
 app.get('/api/data', (req, res) => {
     res.send(JSON.stringify(data));
@@ -177,7 +177,7 @@ if (filteredFiles.length == 1) {
         console.log('Max Ind set to ' + data.maxInd);
 
         let dataFileCopyFrom = `../01_Extract/${data.folderName}/Sec${data.selectedSection}/${trackerDataFileName}`;
-        fs.copyFileSync(dataFileCopyFrom, '../07_FinalEdit/data.json');
+        fs.copyFileSync(dataFileCopyFrom, '../06_FinalEdit/data.json');
 
         console.log('Copied Tracker Data file!');
 
