@@ -1,12 +1,20 @@
 import express from 'express';
-import { readdirSync, readFileSync, writeFileSync, copyFileSync } from 'fs';
+import fs from 'fs';
+
+import { pipeline } from 'stream/promises';
+import { spawn } from 'child_process';
+import unzipper from 'unzipper';
 
 import readline from 'node:readline';
 import { setMaxInd } from './setMaxInd.js';
 
+import path from 'path';
+
 const sectionSize = 200;
 
 const trackerDataFileName = 'TrackerData.json';
+
+const adjustRenderRoot = path.resolve('../05_Edit/render');
 
 export let data = {
     sectionSize,
@@ -41,7 +49,7 @@ app.post('/api/setMaxInd', (req, res) => {
 });
 
 const updateCurrData = () => {
-    writeFileSync('./data/curr.json', JSON.stringify(sectionData))
+    fs.writeFileSync('./data/curr.json', JSON.stringify(sectionData))
 }
 
 app.post('/api/setSectionData', (req, res) => {
@@ -67,7 +75,78 @@ app.post('/api/setSectionData', (req, res) => {
     });
 });
 
-let extractFiles = readdirSync('../01_Extract');
+const runFfmpeg = (args) => {
+    return new Promise((resolve, reject) => {
+        const proc = spawn('ffmpeg', args);
+        let stderr = '';
+        proc.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+        proc.on('error', reject);
+        proc.on('close', (code) =>
+            code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}\n${stderr}`)));
+    });
+}
+
+app.post('/api/renderAdjust', async (req, res) => {
+
+    const jobId = new Date().toISOString().replace(/[:.]/g, '-');
+
+    const jobDir = path.join(adjustRenderRoot, jobId);
+
+    const zipPath = path.join(jobDir, 'upload.zip');
+    const imagesDir = path.join(jobDir, 'images');
+    const outPath = path.join(jobDir, 'output.mp4');
+
+    const startTime = Date.now();
+    const elapsed = () => ((Date.now() - startTime) / 1000).toFixed(1) + 's';
+
+    console.log(`[render ${jobId}] Request received, receiving upload...`);
+
+    try {
+        await fs.promises.mkdir(jobDir, { recursive: true });
+
+        await pipeline(req, fs.createWriteStream(zipPath));
+        const zipSize = (await fs.promises.stat(zipPath)).size;
+        console.log(`[render ${jobId}] Upload saved (${(zipSize / 1024 / 1024).toFixed(1)} MB) at ${elapsed()}`);
+
+        console.log(`[render ${jobId}] Extracting zip...`);
+
+        const directory = await unzipper.Open.file(zipPath);
+
+        await directory.extract({ path: jobDir });
+
+        const frameCount = (await fs.promises.readdir(imagesDir)).length;
+
+        console.log(`[render ${jobId}] Extracted ${frameCount} frames at ${elapsed()}`);
+
+        console.log(`[render ${jobId}] Starting ffmpeg...`);
+        
+        await runFfmpeg([
+            '-y',
+            '-framerate', '30',
+            '-i', path.join(imagesDir, 'frame%05d.jpg'),
+            '-c:v', 'libx264',
+            '-crf', '18',
+            '-pix_fmt', 'yuv420p',
+            outPath,
+        ]);
+        console.log(`[render ${jobId}] ffmpeg finished at ${elapsed()}`);
+
+        await Promise.all([
+            fs.promises.rm(zipPath, { force: true }),
+            fs.promises.rm(imagesDir, { recursive: true, force: true }),
+        ]);
+
+        console.log(`[render ${jobId}] Cleaned up zip and extracted frames`);
+
+        console.log(`[render ${jobId}] Done in ${elapsed()}. Output: ${outPath}`);
+        res.json({ ok: true, output: outPath });
+    } catch (err) {
+        console.error(`[render ${jobId}] FAILED after ${elapsed()}:`, err);
+        res.status(500).send(String(err.message ?? err));
+    }
+});
+
+let extractFiles = fs.readdirSync('../01_Extract');
 
 let filteredFiles = extractFiles.filter((v) => !v.endsWith('.zip') && !v.endsWith('.md'));
 
@@ -84,7 +163,7 @@ if (filteredFiles.length == 1) {
         console.log('Detected section ' + data.selectedSection);
 
         try {
-            let dataFile = readFileSync(`./data/sec${data.selectedSection}.json`);
+            let dataFile = fs.readFileSync(`./data/sec${data.selectedSection}.json`);
             sectionData = JSON.parse(dataFile.toString());
 
             updateCurrData();
@@ -98,7 +177,7 @@ if (filteredFiles.length == 1) {
         console.log('Max Ind set to ' + data.maxInd);
 
         let dataFileCopyFrom = `../01_Extract/${data.folderName}/Sec${data.selectedSection}/${trackerDataFileName}`;
-        copyFileSync(dataFileCopyFrom, '../07_FinalEdit/data.json');
+        fs.copyFileSync(dataFileCopyFrom, '../07_FinalEdit/data.json');
 
         console.log('Copied Tracker Data file!');
 
@@ -129,7 +208,7 @@ process.on('SIGINT', () => {
             if (answer == "Y") {
                 console.log(`Accepted. Committing data for section ${data.selectedSection} and exiting...`);
 
-                writeFileSync(`./data/sec${data.selectedSection}.json`, JSON.stringify(sectionData, null, 2));
+                fs.writeFileSync(`./data/sec${data.selectedSection}.json`, JSON.stringify(sectionData, null, 2));
             } else {
                 console.log('Request rejected. Exiting without saving...');
             }

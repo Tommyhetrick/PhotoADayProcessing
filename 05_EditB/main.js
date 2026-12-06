@@ -9,8 +9,6 @@ export const VIEWPORT_SIZE = 400;
 export const TARGET_EYE_DIST = 200;
 export const TARGET_POS = [3400, 1550];
 
-let video;
-
 export let state = {
     video: null,
     currentFrame: 0,
@@ -64,50 +62,7 @@ await fetch('http://127.0.0.1:8120/api/sectionData')
     });
 
 seekToFrame(0);
-    
-let sketch = (p) => {
-    p.setup = () => {
-        console.log('Setting up');
-
-        p.createCanvas(1920,1080);
-
-        p.frameRate(15);
-
-        p.saveFrames('frame', 'png', 10, 15, (frames) => {
-            let zip = new JSZip();
-            let imgFolder = zip.folder('images');
-
-            frames.forEach((f, index) => {
-                let dataURI = f.imageData;
-                let content = dataURI.substring(dataURI.indexOf('base64,')+7);
-                imgFolder.file(`frame${index.toString().padStart(5,"0")}.jpg`, content, {base64: true});
-            });
-
-            zip.generateAsync({type:"blob"})
-                .then(function(content) {
-                    saveAs(content, "example.zip");
-            });
-        });
-
-        video = p.createVideo('/vid/output.mp4', () => {
-            video.time(0);
-            console.log('Video ready');
-        });
-        video.hide();
-    }
-
-    p.draw = () => {
-        p.background(255);
-
-        p.image(video, 0, 0);
-
-        // p.textAlign(p.CENTER, p.CENTER);
-        // p.textSize(p.height/8);
-        // p.text(p.frameCount, p.width/2,p.height/2);
-    }
-}
 
 setupAreaSketch();
 setupDetailSketch();
 setupRenderSketch();
-//new p5(sketch, document.getElementById('p5-container'));

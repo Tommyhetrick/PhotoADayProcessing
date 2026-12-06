@@ -66,7 +66,6 @@ const canvasToBlob = (type = 'image/jpeg', quality = 0.92) => {
 export async function exportFrames() {
     const p = renderInstance;
     const ctx = p.drawingContext;
-    const video = state.video.elt;
 
     const zip = new JSZip();
     const folder = zip.folder('images');
@@ -95,11 +94,19 @@ export async function exportFrames() {
 
         const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
 
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(zipBlob);
-        a.download = 'frames.zip';
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        const res = await fetch(`/api/renderAdjust`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/zip' },
+            body: zipBlob,
+        });
+
+        if (!res.ok) {
+            throw new Error(`Upload/encode failed: ${res.status} ${await res.text()}`);
+        }
+
+        const result = await res.json();
+
+        console.log('Rendered video at', result.output);
     } finally {
         state.exporting = false;
         await seekToFrame(startFrame);
