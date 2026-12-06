@@ -11,7 +11,7 @@ I have produced one so far at 1,000 days in, you can watch it [here](https://you
 in order
 - The code to convert and combine these photos into one video
 - The code to track the eyes in the photos and send that data back to the server
-- The code to take keyframe data from an After Effects file and use it to adjust the eye position of certain days
+- The code to edit eye positions from the tracker and otuput it into a scaled, rotated, and positioned version
 - The code to generate a compiled thumbnail image from a final video
 
 ### WHAT THIS REPOSITORY DOES NOT CONTAIN
